@@ -1,71 +1,157 @@
-#include <HardwareSerial.h>
-int Rmotor = 3;
-int Rmotor2 = 2;
-int Lmotor = 21;
-int Lmotor2 = 20;
-HardwareSerial BTSerial(1);
+#include <Arduino.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include "esp_sleep.h"
+#include <atomic>
 
-void setup() {
-  // put your setup code here, to run once:
-  Serial.begin(115200);
-  pinMode(Rmotor, OUTPUT);
-  pinMode(Lmotor, OUTPUT);
-  pinMode(Lmotor2, OUTPUT);
-  pinMode(Rmotor2, OUTPUT);
-  BTSerial.begin(9600, SERIAL_8N1, 9, 10);
-  
-    BTSerial.setTimeout(10); 
-}
+#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+
+constexpr uint8_t CHARGE_SENSE_PIN = 4; // RTC GPIO connected to divided VBUS (<= 3.3V)
+constexpr uint8_t RMOTOR_PIN = 3;
+constexpr uint8_t RMOTOR2_PIN = 2;
+constexpr uint8_t LMOTOR_PIN = 9;
+constexpr uint8_t LMOTOR2_PIN = 10;
+
+enum class MotorCommand : uint8_t {
+  Stop,
+  Left,
+  Right,
+  Forward,
+  Reverse,
+  NoCommand
+};
+
+std::atomic<MotorCommand> incomingCommand{MotorCommand::NoCommand};
+
 
 void playMotors(int left = 0, int right = 0) {
   if (left > 0) {
-    digitalWrite(Lmotor, 1);
-    digitalWrite(Lmotor2, 0);
+    digitalWrite(LMOTOR_PIN, HIGH);
+    digitalWrite(LMOTOR2_PIN, LOW);
   } else if (left < 0) {
-    digitalWrite(Lmotor, 0);
-    digitalWrite(Lmotor2, 1);
+    digitalWrite(LMOTOR_PIN, LOW);
+    digitalWrite(LMOTOR2_PIN, HIGH);
   } else {
-    digitalWrite(Lmotor, 0);
-    digitalWrite(Lmotor2, 0);
+    digitalWrite(LMOTOR_PIN, LOW);
+    digitalWrite(LMOTOR2_PIN, LOW);
   }
   if (right > 0) {
-    digitalWrite(Rmotor, 1);
-    digitalWrite(Rmotor2, 0);
+    digitalWrite(RMOTOR_PIN, HIGH);
+    digitalWrite(RMOTOR2_PIN, LOW);
   } else if (right < 0) {
-    digitalWrite(Rmotor, 0);
-    digitalWrite(Rmotor2, 1);
+    digitalWrite(RMOTOR_PIN, LOW);
+    digitalWrite(RMOTOR2_PIN, HIGH);
   } else {
-    digitalWrite(Rmotor, 0);
-    digitalWrite(Rmotor2, 0);
+    digitalWrite(RMOTOR_PIN, LOW);
+    digitalWrite(RMOTOR2_PIN, LOW);
   }
 }
-void loop() {
- if (BTSerial.available()) {
-    // Read all incoming characters until a newline character (\n) arrives
-    String temp = BTSerial.readStringUntil('\n');
-    Serial.println(temp);
-    
-    // Trim accidental spaces or hidden windows carriage return characters (\r)
-    temp.trim(); 
+void goToDeepSleep() {
+  // Wake back up when CHARGE_SENSE_PIN goes LOW (e.g., charger unplugged)
+  esp_deep_sleep_enable_gpio_wakeup(1ULL << CHARGE_SENSE_PIN, ESP_GPIO_WAKEUP_GPIO_LOW);
 
-    // Now you can test the whole word together
-    if (temp == "Left") {
-      Serial.println("Action: Moving Left!");
-      playMotors(1,-1);
-    }else if (temp == "Right") {
-      Serial.println("Action: Moving Right!");
-      playMotors(-1,1);
-    } else if (temp == "Down") {
-      Serial.println("Action: Moving Down!");
-      playMotors(-1,-1);
-    } else if (temp == "Up") {
-      Serial.println("Action: Moving Up!");
-      playMotors(1,1);
-    } else{
-      playMotors();
+  Serial.println("Charging detected. Entering deep sleep...");
+  Serial.flush();
+  esp_deep_sleep_start();
+}
+
+class MyServerCallbacks : public BLEServerCallbacks {
+  void onConnect(BLEServer* pServer) {
+    Serial.println("Controller connected!");
+  }
+  void onDisconnect(BLEServer* pServer) {
+    incomingCommand.store(MotorCommand::Stop);
+    playMotors(0, 0);
+    BLEDevice::startAdvertising();
+  }
+};
+
+class MyCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *pChar) {
+    String rxValue = pChar->getValue();
+    rxValue.trim();
+
+    if (rxValue.equalsIgnoreCase("Left")) {
+      incomingCommand.store(MotorCommand::Left);
+    } else if (rxValue.equalsIgnoreCase("Right")) {
+      incomingCommand.store(MotorCommand::Right);
+    } else if (rxValue.equalsIgnoreCase("Down") ||
+               rxValue.equalsIgnoreCase("Reverse")) {
+      incomingCommand.store(MotorCommand::Reverse);
+    } else if (rxValue.equalsIgnoreCase("Up") ||
+               rxValue.equalsIgnoreCase("Forward")) {
+      incomingCommand.store(MotorCommand::Forward);
+    } else {
+      incomingCommand.store(MotorCommand::Stop);
     }
-  }else{
-    //Serial.println("Awaiting input");
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  delay(200);
+
+  pinMode(CHARGE_SENSE_PIN, INPUT_PULLDOWN);
+
+  if (digitalRead(CHARGE_SENSE_PIN) == HIGH) {
+    goToDeepSleep();
+  }
+
+  pinMode(RMOTOR_PIN, OUTPUT);
+  pinMode(RMOTOR2_PIN, OUTPUT);
+  pinMode(LMOTOR_PIN, OUTPUT);
+  pinMode(LMOTOR2_PIN, OUTPUT);
+  playMotors(0, 0);
+
+  BLEDevice::init("Mimibot!~");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
+
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  BLECharacteristic *pCharacteristic = pService->createCharacteristic(
+    CHARACTERISTIC_UUID,
+    BLECharacteristic::PROPERTY_WRITE |
+    BLECharacteristic::PROPERTY_WRITE_NR
+  );
+
+  pCharacteristic->setCallbacks(new MyCallbacks());
+  pService->start();
+
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->start();
+  Serial.println("Ready!~");
+}
+
+
+void loop() {
+  MotorCommand command = incomingCommand.exchange(MotorCommand::NoCommand);
+
+  switch (command) {
+    case MotorCommand::Left:
+      Serial.println("Going Left!~");
+      playMotors(1, -1);
+      break;
+    case MotorCommand::Right:
+      Serial.println("Going Right (Cuz I'm always right :3)!~");
+      playMotors(-1, 1);
+      break;
+    case MotorCommand::Reverse:
+      Serial.println("Going Down Down Down!~");
+      playMotors(-1, -1);
+      break;
+    case MotorCommand::Forward:
+      Serial.println("Up! Up! And Away!~");
+      playMotors(1, 1);
+      break;
+    case MotorCommand::Stop:
+      Serial.println("Stop!?!");
+      playMotors(0, 0);
+      break;
+    case MotorCommand::NoCommand:
+      break;
   }
 }
  
