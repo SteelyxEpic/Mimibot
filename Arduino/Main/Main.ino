@@ -5,15 +5,17 @@
 #include "esp_sleep.h"
 #include <atomic>
 
+//Indentifiers for the app I'll build and also this was what the AI suggested :p
 #define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
 #define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
 
-constexpr uint8_t CHARGE_SENSE_PIN = 4; // RTC GPIO connected to divided VBUS (<= 3.3V)
+constexpr uint8_t CHARGE_SENSE_PIN = 4; 
 constexpr uint8_t RMOTOR_PIN = 3;
 constexpr uint8_t RMOTOR2_PIN = 2;
 constexpr uint8_t LMOTOR_PIN = 9;
 constexpr uint8_t LMOTOR2_PIN = 10;
 
+//state machine to store the motors different states!~
 enum class MotorCommand : uint8_t {
   Stop,
   Left,
@@ -23,6 +25,7 @@ enum class MotorCommand : uint8_t {
   NoCommand
 };
 
+//the next state
 std::atomic<MotorCommand> incomingCommand{MotorCommand::NoCommand};
 
 
@@ -49,7 +52,6 @@ void playMotors(int left = 0, int right = 0) {
   }
 }
 void goToDeepSleep() {
-  // Wake back up when CHARGE_SENSE_PIN goes LOW (e.g., charger unplugged)
   esp_deep_sleep_enable_gpio_wakeup(1ULL << CHARGE_SENSE_PIN, ESP_GPIO_WAKEUP_GPIO_LOW);
 
   Serial.println("Charging detected. Entering deep sleep...");
@@ -128,30 +130,29 @@ void setup() {
 
 void loop() {
   MotorCommand command = incomingCommand.exchange(MotorCommand::NoCommand);
-
   switch (command) {
     case MotorCommand::Left:
-      Serial.println("Going Left!~");
+      //Serial.println("Going Left!~");
       playMotors(1, -1);
       break;
     case MotorCommand::Right:
-      Serial.println("Going Right (Cuz I'm always right :3)!~");
+      //Serial.println("Going Right (Cuz I'm always right :3)!~");
       playMotors(-1, 1);
       break;
     case MotorCommand::Reverse:
-      Serial.println("Going Down Down Down!~");
+      //Serial.println("Going Down Down Down!~");
       playMotors(-1, -1);
       break;
     case MotorCommand::Forward:
-      Serial.println("Up! Up! And Away!~");
+      //Serial.println("Up! Up! And Away!~");
       playMotors(1, 1);
       break;
     case MotorCommand::Stop:
-      Serial.println("Stop!?!");
+      //Serial.println("Stop!?!");
       playMotors(0, 0);
       break;
     case MotorCommand::NoCommand:
       break;
   }
-}
+} 
  
