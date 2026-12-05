@@ -22,11 +22,36 @@ This can be printed in any filament since it's modeled for indoors activities!~
 
 ## Electronics
 
-This car only needs a few electronics
+This car needs a few electronics
 
-here's the BOM
+here's the BOM:
 
 - TT motors - 2x (controlling both and left and right wheels)
 - ESP32 c3 - 1x (brain of this machine, usually around 10-15 MYR/3-4 dollars)
-- HC05 - 1x (Bluetooth module, doesn't have to be HC05, HC04 works too although I find it a little bit more unstable.)
+- L9110s (dual channel H bridge for the motors)
 - Wires - as many as you need mainly F2F wires are needed
+- ~~HC05 - 1x (Bluetooth module, doesn't have to be HC05, HC04 works too although I find it a little bit more unstable.)~~ I HAVE LEARNED THAT THE ESP32C3 IS AMAZING AND HAS BLE TECHNOLOGY!!! so HC05 is not needed :3
+That's the main parts but since then I got a shipment of batteries and chargers so if you want this project to be mobile, you would need an additional:
+- Two resistors (from 10k ohm to 100k ohm, to be used as voltage divider)
+- LiPo Battery (I'm currently using 2 600mAh connected in parallel)
+- TP4056 (The battery charger)
+
+## The Techy stuff
+
+The motors should be connected to pins 3 and 2 for the first motor and pins 9 and 10 for the second, you can also change the variables RMOTOR_PIN, RMOTOR2_PIN, LMOTOR_PIN and LMOTOR2_PIN in the arduino sketch for different pin numbers!
+
+The direct output (in the tp4056, it's labeled IN+) is connected to the resistors in which the middle is connected to pin 4 and the end is connected to the ground pin. This pin can also be changed using the variable CHARGE_SENSE_PIN!~
+
+The connection uses BLE with the indentifiers:
+#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+and
+#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+
+with the website sending the signals:
+- Left
+- Right
+- Reverse
+- Forward
+- Stop
+
+K that's all!~ Cya!~
