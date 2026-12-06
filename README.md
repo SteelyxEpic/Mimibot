@@ -1,12 +1,12 @@
-# Mimibot
+# Mimibot!~
 
 Mimibot is a project that tries to bring your old plushies to new life by allow them to move around
 
 In short, it's an RC car that is so flat, you can place most plushies on top of it to run around
 
-(This project was originally made for just Mimikyu hence the name mimibot :3)
+(This project was originally made for just Mimikyu hence the name Mimibot :3)
 
-## CADing
+## CADing (Thanks Hack Club Atlantis for helping me with this skill!~)
 
 The CAD was done in about 2 days which I went through 2 iteration the first being too tall for me:
 
@@ -18,7 +18,14 @@ So I went back and redesign the entire thing again from scratch and this was wha
 
 The exact measurement is a height of 30mm tall, 200mm long and can fit plushies of up to 180mm in diameter wide!~
 
+UPDATE: Had to redesigned it again because my LiPo Battery charger came in the mail!~ So here's the final final:
+![alt text](image-3.png)
+
 This can be printed in any filament since it's modeled for indoors activities!~
+
+NOTE: 
+There's two different designs for this, one is for a powerbank(Mimibot) and the other is for charging (MimiBatt).
+Just load the STEP file into any slicer and seperate the objects, you would need to duplicate the track and print it using TPU (I currently use TPU95a for mine!)
 
 ## Electronics
 
@@ -42,10 +49,10 @@ The motors should be connected to pins 3 and 2 for the first motor and pins 9 an
 
 The direct output (in the tp4056, it's labeled IN+) is connected to the resistors in which the middle is connected to pin 4 and the end is connected to the ground pin. This pin can also be changed using the variable CHARGE_SENSE_PIN!~
 
-The connection uses BLE with the indentifiers:
-#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
-and
-#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+The connection uses BLE with the indentifiers:\
+#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"\
+and\
+#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"\
 
 with the website sending the signals:
 - Left

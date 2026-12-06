@@ -51,7 +51,7 @@ function updateConnectionUI(connected) {
 
 async function connectBLE() {
   try {
-    lastCommandEl.textContent = "Scanning for Mimibot!~...";
+    lastCommandEl.textContent = "Mii!~ (Scanning!~)";
     bleDevice = await navigator.bluetooth.requestDevice({
       filters: [
         { name: DEVICE_NAME },
@@ -62,7 +62,7 @@ async function connectBLE() {
 
     bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
 
-    lastCommandEl.textContent = "Connecting to GATT server...";
+    lastCommandEl.textContent = "Mii! Mii... (Connecting to GATT server...)";
     const server = await bleDevice.gatt.connect();
     const service = await server.getPrimaryService(SERVICE_UUID);
     bleCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
