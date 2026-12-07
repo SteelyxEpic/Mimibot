@@ -10,10 +10,10 @@
 #define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
 
 constexpr uint8_t CHARGE_SENSE_PIN = 4; 
-constexpr uint8_t RMOTOR_PIN = 3;
-constexpr uint8_t RMOTOR2_PIN = 2;
-constexpr uint8_t LMOTOR_PIN = 9;
-constexpr uint8_t LMOTOR2_PIN = 10;
+constexpr uint8_t RMOTOR_PIN = 2;
+constexpr uint8_t RMOTOR2_PIN = 3;
+constexpr uint8_t LMOTOR_PIN = 10;
+constexpr uint8_t LMOTOR2_PIN = 9;
 
 //state machine to store the motors different states!~
 enum class MotorCommand : uint8_t {

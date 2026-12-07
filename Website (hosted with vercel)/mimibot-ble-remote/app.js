@@ -8,12 +8,16 @@ let bleCharacteristic = null;
 let isWriting = false;
 let pendingCommand = null;
 
+const record = [];
+
 const connectBtn = document.getElementById("connect-btn");
 const disconnectBtn = document.getElementById("disconnect-btn");
 const statusBadge = document.getElementById("status-badge");
 const statusText = document.getElementById("status-text");
 const lastCommandEl = document.getElementById("last-command");
 const holdModeCheckbox = document.getElementById("hold-mode");
+const recordModeButton = document.getElementById("record-mode");
+const reverseButton = document.getElementById("reverse-btn");
 const bleWarning = document.getElementById("ble-warning");
 const dpadButtons = document.querySelectorAll(".dpad-btn");
 
@@ -122,6 +126,31 @@ async function sendCommand(command) {
   }
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function resetRecord() {
+  for (const e of [...record].reverse()) {
+    if (e.value <= 0 || e.key === "Stop") continue;
+
+    if (e.key === "Forward") {
+      await sendCommand("Reverse");
+    } else if (e.key === "Reverse") {
+      await sendCommand("Forward");
+    } else if (e.key === "Left") {
+      await sendCommand("Right");
+    } else if (e.key === "Right") {
+      await sendCommand("Left");
+    }
+
+    await sleep(e.value);
+  }
+
+  await sendCommand("Stop");
+  record.length = 0;
+  lastCommandEl.textContent = "Mi! Kyu! (Origin set!)";
+}
+
+
 dpadButtons.forEach((btn) => {
   const cmd = btn.dataset.cmd;
 
@@ -129,13 +158,19 @@ dpadButtons.forEach((btn) => {
     e.preventDefault();
     btn.classList.add("active");
     if (navigator.vibrate) navigator.vibrate(25);
+    const lastEntry = record[record.length - 1];
+    if (lastEntry && lastEntry.value < 0) {
+      record[record.length - 1].value = performance.now() + record[record.length - 1].value;
+    }
     sendCommand(cmd);
+    record.push({ key: cmd, value: -performance.now() });
   });
 
   const releaseHandler = (e) => {
     if (!btn.classList.contains("active")) return;
     btn.classList.remove("active");
     if (holdModeCheckbox.checked && cmd !== "Stop") {
+      record[record.length - 1].value = performance.now() + record[record.length - 1].value;
       sendCommand("Stop");
     }
   };
@@ -143,6 +178,24 @@ dpadButtons.forEach((btn) => {
   btn.addEventListener("pointerup", releaseHandler);
   btn.addEventListener("pointerleave", releaseHandler);
   btn.addEventListener("pointercancel", releaseHandler);
+});
+
+recordModeButton.addEventListener("click", () => {
+  record.length = 0;
+  lastCommandEl.textContent = "Mi! Kyu! (Origin set!)";
+});
+
+reverseButton.addEventListener("click", () => {
+  if (record.length === 0) {
+    lastCommandEl.textContent = "Mi! MiMiKyu! (No commands to reverse!)";
+    return;
+  }
+    const lastEntry = record[record.length - 1];
+    if (lastEntry && lastEntry.value < 0) {
+      record[record.length - 1].value = performance.now() + record[record.length - 1].value;
+    }
+  resetRecord();
+  lastCommandEl.textContent = "Kyu! Mi! (Reversing!)";
 });
 
 const keyMap = {
@@ -171,7 +224,12 @@ window.addEventListener("keydown", (e) => {
 
   const btn = document.querySelector(`.dpad-btn[data-cmd="${cmd}"]`);
   if (btn) btn.classList.add("active");
+  const lastEntry = record[record.length - 1];
+  if (lastEntry && lastEntry.value < 0) {
+    lastEntry.value = performance.now() + lastEntry.value;
+  }
   sendCommand(cmd);
+  record.push({ key: cmd, value: -performance.now() });
 });
 
 window.addEventListener("keyup", (e) => {
@@ -183,6 +241,10 @@ window.addEventListener("keyup", (e) => {
   if (btn) btn.classList.remove("active");
 
   if (holdModeCheckbox.checked && cmd !== "Stop" && activeKeys.size === 0) {
+    const lastEntry = record[record.length - 1];
+    if (lastEntry && lastEntry.value < 0) {
+      lastEntry.value = performance.now() + lastEntry.value;
+    }
     sendCommand("Stop");
   }
 });
