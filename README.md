@@ -18,14 +18,18 @@ So I went back and redesign the entire thing again from scratch and this was wha
 
 The exact measurement is a height of 30mm tall, 200mm long and can fit plushies of up to 180mm in diameter wide!~
 
-UPDATE: Had to redesigned it again because my LiPo Battery charger came in the mail!~ So here's the final final:
+UPDATE: Had to redesigned it again because my LiPo Battery charger came in the mail!~ So here's the newer version:
 ![alt text](image-3.png)
+
+UPDATE UPDATE: After printing it out, there was like 15 problems so I had to remodel it again ;-;
+![alt text](image-4.png)
 
 This can be printed in any filament since it's modeled for indoors activities!~
 
 NOTE: 
 There's two different designs for this, one is for a powerbank(Mimibot) and the other is for charging (MimiBatt).
-Just load the STEP file into any slicer and seperate the objects, you would need to duplicate the track and print it using TPU (I currently use TPU95a for mine!)
+Just load the STEP file into any slicer and seperate the objects
+For the tracks, they are in the tracks STEP file, you would need to print 42 copies and connect them using fillament!~
 
 ## Electronics
 
