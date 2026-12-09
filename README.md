@@ -6,6 +6,8 @@ In short, it's an RC car that is so flat, you can place most plushies on top of 
 
 (This project was originally made for just Mimikyu hence the name Mimibot :3)
 
+DEMO VIDEO: https://www.youtube.com/watch?v=bowGjGGLlaE
+
 ## CADing (Thanks Hack Club Atlantis for helping me with this skill!~)
 
 The CAD was done in about 2 days which I went through 2 iteration the first being too tall for me:
