@@ -12,19 +12,19 @@ DEMO VIDEO: https://www.youtube.com/watch?v=bowGjGGLlaE
 
 The CAD was done in about 2 days which I went through 2 iteration the first being too tall for me:
 
-![alt text](image.png)
+![alt text](assets/image.png)
 
 So I went back and redesign the entire thing again from scratch and this was what I finished with which I was WAYYY more satisfied with:
 
-![alt text](image-2.png)
+![alt text](assets/image-2.png)
 
 The exact measurement is a height of 30mm tall, 200mm long and can fit plushies of up to 180mm in diameter wide!~
 
 UPDATE: Had to redesigned it again because my LiPo Battery charger came in the mail!~ So here's the newer version:
-![alt text](image-3.png)
+![alt text](assets/image-3.png)
 
 UPDATE UPDATE: After printing it out, there was like 15 problems so I had to remodel it again ;-;
-![alt text](image-4.png)
+![alt text](assets/image-4.png)
 
 This can be printed in any filament since it's modeled for indoors activities!~
 
@@ -45,15 +45,19 @@ here's the BOM:
 - Wires - as many as you need mainly F2F wires are needed
 - ~~HC05 - 1x (Bluetooth module, doesn't have to be HC05, HC04 works too although I find it a little bit more unstable.)~~ I HAVE LEARNED THAT THE ESP32C3 IS AMAZING AND HAS BLE TECHNOLOGY!!! so HC05 is not needed :3
 That's the main parts but since then I got a shipment of batteries and chargers so if you want this project to be mobile, you would need an additional:
-- Two resistors (from 10k ohm to 100k ohm, to be used as voltage divider)
 - LiPo Battery (I'm currently using 2 600mAh connected in parallel)
 - TP4056 (The battery charger)
 
 ## The Techy stuff
+The esp32, L9110s and the 2 motors are attached at the bottom of the rc car like this and 2 gears are fixed onto the shaft of the motors themself!
+<img width="360" height="376" alt="image" src="https://github.com/user-attachments/assets/70dc4f07-fd06-4b49-a6a9-25d8babaaa01" />
+While the tp4056 and lithium batteries are attached at the top 
+<img width="358" height="318" alt="image" src="https://github.com/user-attachments/assets/d1b7182c-4915-46b1-aaa2-681a5509d184" />
+Here's the schematic of the entire project (the numbers indicate with pins connects with pins) except for the lithium batteries :p
+<img width="747" height="738" alt="image" src="https://github.com/user-attachments/assets/6bfbfb85-3494-4dc1-8c00-e3f28ee7f6db" />
+
 
 The motors should be connected to pins 3 and 2 for the first motor and pins 9 and 10 for the second, you can also change the variables RMOTOR_PIN, RMOTOR2_PIN, LMOTOR_PIN and LMOTOR2_PIN in the arduino sketch for different pin numbers!
-
-The direct output (in the tp4056, it's labeled IN+) is connected to the resistors in which the middle is connected to pin 4 and the end is connected to the ground pin. This pin can also be changed using the variable CHARGE_SENSE_PIN!~
 
 The connection uses BLE with the indentifiers:\
 #define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"\
