@@ -49,11 +49,11 @@ That's the main parts but since then I got a shipment of batteries and chargers 
 - TP4056 (The battery charger)
 
 ## The Techy stuff
-The esp32, L9110s and the 2 motors are attached at the bottom of the rc car like this and 2 gears are fixed onto the shaft of the motors themself!
+The esp32, L9110s and the 2 motors are attached at the bottom of the rc car like this and 2 gears are fixed onto the shaft of the motors themself!\n
 <img width="360" height="376" alt="image" src="https://github.com/user-attachments/assets/70dc4f07-fd06-4b49-a6a9-25d8babaaa01" />
-While the tp4056 and lithium batteries are attached at the top 
+While the tp4056 and lithium batteries are attached at the top \n
 <img width="358" height="318" alt="image" src="https://github.com/user-attachments/assets/d1b7182c-4915-46b1-aaa2-681a5509d184" />
-Here's the schematic of the entire project (the numbers indicate with pins connects with pins) except for the lithium batteries :p
+Here's the schematic of the entire project (the numbers indicate with pins connects with pins) except for the lithium batteries :p\n
 <img width="747" height="738" alt="image" src="https://github.com/user-attachments/assets/6bfbfb85-3494-4dc1-8c00-e3f28ee7f6db" />
 
 
