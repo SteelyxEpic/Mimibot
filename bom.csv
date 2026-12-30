@@ -1,0 +1,8 @@
+Component,Quantity,Notes,Category,Estimated Price
+TT Motors,2,Controlling both left and right wheels,Core Parts,
+ESP32-C3,1,Brain of the machine (built-in BLE),Core Parts,10-15 MYR / 3-4 USD
+L9110S,1,Dual-channel H-bridge motor driver,Core Parts,
+Jumper Wires,As needed,Mainly Female-to-Female (F2F),Core Parts,
+HC-05 / HC-04,0,Optional/Not needed since ESP32-C3 has built-in BLE,Optional,
+LiPo Battery,2,600mAh connected in parallel for mobility,Power & Charging,
+TP4056,1,Battery charger module,Power & Charging,
