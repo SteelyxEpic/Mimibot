@@ -39,14 +39,16 @@ This car needs a few electronics
 
 here's the BOM:
 
-- TT motors - 2x (controlling both and left and right wheels)
-- ESP32 c3 - 1x (brain of this machine, usually around 10-15 MYR/3-4 dollars)
-- L9110s (dual channel H bridge for the motors)
-- Wires - as many as you need mainly F2F wires are needed
-- ~~HC05 - 1x (Bluetooth module, doesn't have to be HC05, HC04 works too although I find it a little bit more unstable.)~~ I HAVE LEARNED THAT THE ESP32C3 IS AMAZING AND HAS BLE TECHNOLOGY!!! so HC05 is not needed :3
-That's the main parts but since then I got a shipment of batteries and chargers so if you want this project to be mobile, you would need an additional:
-- LiPo Battery (I'm currently using 2 600mAh connected in parallel)
-- TP4056 (The battery charger)
+| Component | Quantity | Role & Notes |
+| :--- | :---: | :--- |
+| **TT Motors** | 2x | Controls both the left and right wheels |
+| **ESP32-C3** | 1x | Brain of the machine, usually around 10-15 MYR/3-4 dollars |
+| **L9110S Motor Driver** | 1x | Dual-channel H-bridge for both motors |
+| ~**HC05**~ | 1x |~Bluetooth module, doesn't have to be HC05, HC04 works too although I find it a little bit more unstable.~ I HAVE LEARNED THAT THE ESP32C3 IS AMAZING AND HAS BLE TECHNOLOGY!!! so HC05 is not needed :3 |
+| **Jumper Wires** | As needed | Mainly female-to-female (F2F) wires for module connections |
+| **LiPo Battery** *(Optional)* | 2x | I'll be using 600mAh cells wired in parallel to make the build but you can use whatever you want! Just make sure it's connected in parallel if you use more than 1 battery! |
+| **TP4056 Charger** *(Optional)* | 1x | Battery charging module for the mobile LiPo setup |
+
 
 ## The Techy stuff
 The esp32, L9110s and the 2 motors are attached at the bottom of the rc car like this and 2 gears are fixed onto the shaft of the motors themself!
